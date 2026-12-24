@@ -14,6 +14,7 @@ const state = {
   highlightStart: null,
   draftHighlight: null,
   draggingItem: null,
+  selectedItem: null,
   dragOffset: { x: 0, y: 0 },
   pageTextItems: {},
   pageBaseSizes: {},
@@ -130,10 +131,13 @@ overlayCanvas.addEventListener("mousedown", (e) => {
 
   if (state.tool === "select") {
     const hit = findDraggableAnnotation(normX, normY);
+    state.selectedItem = hit;
     if (hit) {
       state.draggingItem = hit;
       state.dragOffset = { x: normX - hit.x, y: normY - hit.y };
     }
+    renderOverlay();
+    updateSelectionToolbar();
     return;
   }
 
@@ -158,6 +162,7 @@ overlayCanvas.addEventListener("mousemove", (e) => {
     state.draggingItem.x = Math.max(0, Math.min(0.95, normX - state.dragOffset.x));
     state.draggingItem.y = Math.max(0, Math.min(0.95, normY - state.dragOffset.y));
     renderOverlay();
+    updateSelectionToolbar();
     return;
   }
 
@@ -208,21 +213,175 @@ function updateControls() {
   exportBtn.disabled = !hasDoc;
 }
 
+function getAnnotationBounds(item, width, height) {
+  if (item.type === "signature") {
+    return {
+      x: item.x * width,
+      y: item.y * height,
+      w: item.w * width,
+      h: item.h * height,
+    };
+  }
+  if (item.type === "text") {
+    const pxSize = Math.round(item.fontSize * state.scale);
+    overlayCtx.save();
+    overlayCtx.font = `${pxSize}px system-ui, sans-serif`;
+    const textW = Math.max(24, overlayCtx.measureText(item.text).width);
+    overlayCtx.restore();
+    return {
+      x: item.x * width,
+      y: item.y * height,
+      w: textW,
+      h: pxSize * 1.2,
+    };
+  }
+  return null;
+}
+
 function findDraggableAnnotation(normX, normY) {
+  const width = parseFloat(overlayCanvas.style.width) || 1;
+  const height = parseFloat(overlayCanvas.style.height) || 1;
+  const px = normX * width;
+  const py = normY * height;
   const list = getPageAnnotations();
   for (let i = list.length - 1; i >= 0; i--) {
-    const item = list[i];
-    if (item.type === "signature") {
-      if (normX >= item.x && normX <= item.x + item.w && normY >= item.y && normY <= item.y + item.h) {
-        return item;
-      }
-    } else if (item.type === "text") {
-      if (normX >= item.x && normX <= item.x + 0.2 && normY >= item.y && normY <= item.y + 0.05) {
-        return item;
-      }
+    const bounds = getAnnotationBounds(list[i], width, height);
+    if (
+      bounds &&
+      px >= bounds.x - 4 &&
+      px <= bounds.x + bounds.w + 4 &&
+      py >= bounds.y - 4 &&
+      py <= bounds.y + bounds.h + 4
+    ) {
+      return list[i];
     }
   }
   return null;
+}
+
+overlayCanvas.addEventListener("dblclick", (e) => {
+  if (!state.pdfDoc || state.tool !== "select") return;
+  const rect = overlayCanvas.getBoundingClientRect();
+  const normX = (e.clientX - rect.left) / rect.width;
+  const normY = (e.clientY - rect.top) / rect.height;
+  const hit = findDraggableAnnotation(normX, normY);
+  if (hit && hit.type === "text") {
+    state.selectedItem = hit;
+    updateSelectionToolbar();
+    openInlineTextInput(hit.x, hit.y, rect, hit);
+  }
+});
+
+window.addEventListener("keydown", (e) => {
+  if (!state.selectedItem) return;
+  if (document.activeElement && (document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "TEXTAREA")) {
+    return;
+  }
+  if (e.key === "Delete" || e.key === "Backspace") {
+    e.preventDefault();
+    deleteSelectedItem();
+  }
+});
+
+function deleteSelectedItem() {
+  if (!state.selectedItem) return;
+  const list = getPageAnnotations();
+  const idx = list.indexOf(state.selectedItem);
+  if (idx !== -1) {
+    list.splice(idx, 1);
+  }
+  state.selectedItem = null;
+  updateControls();
+  renderOverlay();
+  updateSelectionToolbar();
+}
+
+function updateSelectionToolbar() {
+  let toolbar = canvasWrapper.querySelector(".selection-toolbar");
+  if (!state.selectedItem || state.tool !== "select") {
+    if (toolbar) toolbar.remove();
+    return;
+  }
+
+  const width = parseFloat(overlayCanvas.style.width) || 0;
+  const height = parseFloat(overlayCanvas.style.height) || 0;
+  const bounds = getAnnotationBounds(state.selectedItem, width, height);
+  if (!bounds) {
+    if (toolbar) toolbar.remove();
+    return;
+  }
+
+  if (!toolbar) {
+    toolbar = document.createElement("div");
+    toolbar.className = "selection-toolbar";
+    canvasWrapper.appendChild(toolbar);
+  }
+
+  toolbar.innerHTML = "";
+  const item = state.selectedItem;
+
+  if (item.type === "text") {
+    const smallerBtn = document.createElement("button");
+    smallerBtn.textContent = "A-";
+    smallerBtn.title = "Decrease font size";
+    smallerBtn.onclick = () => {
+      item.fontSize = Math.max(8, item.fontSize - 2);
+      renderOverlay();
+      updateSelectionToolbar();
+    };
+
+    const largerBtn = document.createElement("button");
+    largerBtn.textContent = "A+";
+    largerBtn.title = "Increase font size";
+    largerBtn.onclick = () => {
+      item.fontSize = Math.min(72, item.fontSize + 2);
+      renderOverlay();
+      updateSelectionToolbar();
+    };
+
+    const editBtn = document.createElement("button");
+    editBtn.textContent = "Edit";
+    editBtn.title = "Edit text";
+    editBtn.onclick = () => {
+      const rect = overlayCanvas.getBoundingClientRect();
+      openInlineTextInput(item.x, item.y, rect, item);
+    };
+
+    toolbar.append(smallerBtn, largerBtn, editBtn);
+  } else if (item.type === "signature") {
+    const smallerBtn = document.createElement("button");
+    smallerBtn.textContent = "-";
+    smallerBtn.title = "Shrink signature";
+    smallerBtn.onclick = () => {
+      item.w = Math.max(0.05, item.w * 0.85);
+      item.h = Math.max(0.02, item.h * 0.85);
+      renderOverlay();
+      updateSelectionToolbar();
+    };
+
+    const largerBtn = document.createElement("button");
+    largerBtn.textContent = "+";
+    largerBtn.title = "Enlarge signature";
+    largerBtn.onclick = () => {
+      item.w = Math.min(0.9, item.w * 1.15);
+      item.h = Math.min(0.9, item.h * 1.15);
+      renderOverlay();
+      updateSelectionToolbar();
+    };
+
+    toolbar.append(smallerBtn, largerBtn);
+  }
+
+  const delBtn = document.createElement("button");
+  delBtn.textContent = "Delete";
+  delBtn.className = "danger";
+  delBtn.title = "Delete";
+  delBtn.onclick = deleteSelectedItem;
+  toolbar.appendChild(delBtn);
+
+  const topPos = bounds.y - 38;
+  toolbar.style.left = `${Math.max(4, bounds.x)}px`;
+  toolbar.style.top = `${topPos >= 4 ? topPos : bounds.y + bounds.h + 6}px`;
 }
 
 signBtn.addEventListener("click", () => {
@@ -413,15 +572,18 @@ function estimateNearbyFontSize(normX, normY) {
   return bestItem && bestDist < 220 ? bestItem.fontSize : 14;
 }
 
-function openInlineTextInput(normX, normY, rect) {
+function openInlineTextInput(normX, normY, rect, existingItem = null) {
   const existing = canvasWrapper.querySelector(".inline-text-input");
   if (existing) existing.remove();
 
-  const fontSize = estimateNearbyFontSize(normX, normY);
+  const fontSize = existingItem ? existingItem.fontSize : estimateNearbyFontSize(normX, normY);
   const input = document.createElement("input");
   input.type = "text";
   input.className = "inline-text-input";
   input.placeholder = "Type here...";
+  if (existingItem) {
+    input.value = existingItem.text;
+  }
   input.style.left = `${normX * rect.width}px`;
   input.style.top = `${normY * rect.height}px`;
   input.style.fontSize = `${Math.round(fontSize * state.scale)}px`;
@@ -432,17 +594,32 @@ function openInlineTextInput(normX, normY, rect) {
     committed = true;
     const val = input.value.trim();
     input.remove();
-    if (val) {
-      getPageAnnotations().push({
+    if (existingItem) {
+      if (val) {
+        existingItem.text = val;
+      } else {
+        const list = getPageAnnotations();
+        const idx = list.indexOf(existingItem);
+        if (idx !== -1) list.splice(idx, 1);
+        if (state.selectedItem === existingItem) state.selectedItem = null;
+      }
+      updateControls();
+      renderOverlay();
+      updateSelectionToolbar();
+    } else if (val) {
+      const newItem = {
         type: "text",
         x: normX,
         y: normY,
         text: val,
         fontSize,
         color: "#1d4ed8",
-      });
+      };
+      getPageAnnotations().push(newItem);
+      state.selectedItem = newItem;
       updateControls();
       renderOverlay();
+      updateSelectionToolbar();
     }
   };
 
@@ -478,6 +655,18 @@ function renderOverlay() {
       overlayCtx.fillText(item.text, item.x * width, item.y * height);
     } else if (item.type === "signature" && item.img) {
       overlayCtx.drawImage(item.img, item.x * width, item.y * height, item.w * width, item.h * height);
+    }
+
+    if (item === state.selectedItem) {
+      const bounds = getAnnotationBounds(item, width, height);
+      if (bounds) {
+        overlayCtx.save();
+        overlayCtx.strokeStyle = "#2563eb";
+        overlayCtx.lineWidth = 1.5;
+        overlayCtx.setLineDash([4, 3]);
+        overlayCtx.strokeRect(bounds.x - 3, bounds.y - 3, bounds.w + 6, bounds.h + 6);
+        overlayCtx.restore();
+      }
     }
   }
 

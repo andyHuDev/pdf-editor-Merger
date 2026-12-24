@@ -52,6 +52,13 @@ This project includes a project-level Antigravity skill at `.agents/skills/engin
 
 ## Changelog / Development Log
 
+### 2026-12-24 — Interactive Selection, Resize, Edit & Delete for Text and Signatures
+- **Summary**: Added interactive selection bounding boxes and a floating action toolbar for both text annotations and signatures, allowing users to move, resize, edit text inline, and delete items.
+- **Files Changed**:
+  - `styles.css` (updated): Added `.selection-toolbar` and button styles.
+  - `app.js` (updated): Added `state.selectedItem`, `getAnnotationBounds()` for accurate hit-testing, `dblclick` inline text editing, `updateSelectionToolbar()` (`A-` / `A+` / `Edit` / `Delete` for text; `-` / `+` / `Delete` for signatures), `Delete`/`Backspace` keyboard shortcut, and dashed selection outlines in `renderOverlay()`.
+- **Verification**: Verified code syntax and local preview server serving updated assets.
+
 ### 2026-12-24 — Inline Text Input & Automatic Nearby Font Size Matching
 - **Summary**: Replaced the blocking `window.prompt()` text dialog with an inline text input placed directly at the clicked cursor position, and added automatic font-size detection from nearby PDF text via `PDF.js` `getTextContent()`.
 - **Files Changed**:

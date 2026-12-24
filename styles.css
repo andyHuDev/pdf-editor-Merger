@@ -190,3 +190,39 @@ body {
   outline: none;
   min-width: 120px;
 }
+
+.selection-toolbar {
+  position: absolute;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  background: #1f2937;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.selection-toolbar button {
+  border: none;
+  background: transparent;
+  color: #f9fafb;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.selection-toolbar button:hover {
+  background: #374151;
+}
+
+.selection-toolbar button.danger {
+  color: #fca5a5;
+}
+
+.selection-toolbar button.danger:hover {
+  background: #7f1d1d;
+  color: #ffffff;
+}
