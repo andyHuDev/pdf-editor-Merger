@@ -15,6 +15,7 @@ const state = {
   draftHighlight: null,
   draggingItem: null,
   selectedItem: null,
+  pendingSignature: null,
   dragOffset: { x: 0, y: 0 },
   pageTextItems: {},
   pageBaseSizes: {},
@@ -128,6 +129,28 @@ overlayCanvas.addEventListener("mousedown", (e) => {
   const rect = overlayCanvas.getBoundingClientRect();
   const normX = (e.clientX - rect.left) / rect.width;
   const normY = (e.clientY - rect.top) / rect.height;
+
+  if (state.pendingSignature) {
+    const w = 0.25;
+    const h = 0.11;
+    const sigItem = {
+      type: "signature",
+      x: Math.max(0, Math.min(1 - w, normX - w / 2)),
+      y: Math.max(0, Math.min(1 - h, normY - h / 2)),
+      w,
+      h,
+      dataUrl: state.pendingSignature.dataUrl,
+      img: state.pendingSignature.img,
+    };
+    state.pendingSignature = null;
+    getPageAnnotations().push(sigItem);
+    state.selectedItem = sigItem;
+    toolSelectBtn.click();
+    updateControls();
+    renderOverlay();
+    updateSelectionToolbar();
+    return;
+  }
 
   if (state.tool === "select") {
     const hit = findDraggableAnnotation(normX, normY);
@@ -298,7 +321,7 @@ function deleteSelectedItem() {
 
 function updateSelectionToolbar() {
   let toolbar = canvasWrapper.querySelector(".selection-toolbar");
-  if (!state.selectedItem || state.tool !== "select") {
+  if (!state.selectedItem) {
     if (toolbar) toolbar.remove();
     return;
   }
@@ -422,18 +445,9 @@ saveSigBtn.addEventListener("click", () => {
   const dataUrl = signatureCanvas.toDataURL("image/png");
   const img = new Image();
   img.onload = () => {
-    getPageAnnotations().push({
-      type: "signature",
-      x: 0.35,
-      y: 0.7,
-      w: 0.25,
-      h: 0.11,
-      dataUrl,
-      img,
-    });
+    state.pendingSignature = { dataUrl, img };
     signatureModal.classList.add("hidden");
-    updateControls();
-    renderOverlay();
+    overlayCanvas.style.cursor = "crosshair";
   };
   img.src = dataUrl;
 });
@@ -617,6 +631,7 @@ function openInlineTextInput(normX, normY, rect, existingItem = null) {
       };
       getPageAnnotations().push(newItem);
       state.selectedItem = newItem;
+      toolSelectBtn.click();
       updateControls();
       renderOverlay();
       updateSelectionToolbar();

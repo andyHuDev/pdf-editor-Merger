@@ -52,6 +52,12 @@ This project includes a project-level Antigravity skill at `.agents/skills/engin
 
 ## Changelog / Development Log
 
+### 2026-12-24 — Auto-Show Selection Toolbar & Click-to-Place Signature
+- **Summary**: Fixed the floating selection toolbar not appearing immediately after inserting text, and updated signature insertion to place the signature at the user's clicked cursor position.
+- **Files Changed**:
+  - `app.js` (updated): Auto-switched to `Select` mode after inserting new text, removed the `state.tool !== "select"` restriction in `updateSelectionToolbar()`, and added `state.pendingSignature` so clicking `Insert` in the signature modal lets the user click anywhere on the page to place the signature at the cursor.
+- **Verification**: Verified code syntax and pushed to GitHub.
+
 ### 2026-12-24 — Interactive Selection, Resize, Edit & Delete for Text and Signatures
 - **Summary**: Added interactive selection bounding boxes and a floating action toolbar for both text annotations and signatures, allowing users to move, resize, edit text inline, and delete items.
 - **Files Changed**:
