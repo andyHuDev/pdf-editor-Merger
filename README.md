@@ -1,6 +1,6 @@
 # PDF Editor (Vanilla JS)
 
-A lightweight, zero-build browser-based PDF editor built with pure HTML, CSS, and JavaScript, using **PDF.js** for rendering and **pdf-lib** for exporting annotated PDFs.
+A lightweight, zero-build browser-based PDF editor built with pure HTML, CSS, and JavaScript, using **PDF.js** for rendering and **pdf-lib** for exporting annotated PDFs. All processing happens locally in the browser—no files are ever uploaded to a server.
 
 ## Features
 - **Local PDF Viewing**: Open any local PDF file with high-DPI (`devicePixelRatio`) canvas rendering.
@@ -11,6 +11,20 @@ A lightweight, zero-build browser-based PDF editor built with pure HTML, CSS, an
   - **Signature**: Draw a signature in the modal pad and insert it onto the page.
 - **Select & Drag**: Reposition text and signature overlays directly on the page.
 - **Undo & Export**: Undo recent annotations per page and export a new `-edited.pdf` file with all edits embedded.
+
+## Project Structure
+```text
+pdf-editor/
+├── .agents/
+│   └── skills/
+│       └── engineering-changelog/
+│           └── SKILL.md       # Project-level engineering & changelog skill
+├── .gitignore                 # Git ignore rules
+├── index.html                 # Main application shell, toolbar, and signature modal
+├── styles.css                 # Layout, toolbar, canvas container, and modal styling
+├── app.js                     # PDF.js rendering, annotation state, interaction, and pdf-lib export
+└── README.md                  # Project documentation, architecture, and changelog
+```
 
 ## Architecture & Key Concepts
 1. **Dual-Canvas Layering**:
@@ -28,3 +42,25 @@ Simply open `index.html` in any modern browser, or serve the folder with any sta
 ```bash
 npx serve .
 ```
+Or with Python:
+```bash
+python -m http.server 8080
+```
+
+## Engineering Standards
+This project includes a project-level Antigravity skill at `.agents/skills/engineering-changelog/SKILL.md`. Every feature, bug fix, or refactor must follow its workflow: plan, implement, verify, document in `README.md`, and commit with conventional commit messages.
+
+## Changelog / Development Log
+
+### 2026-12-24 — Engineering Skill & Documentation Upgrade
+- **Summary**: Added a project-level Antigravity skill (`engineering-changelog`) to enforce structured engineering workflows and detailed change tracking, and upgraded `README.md` with full project structure and development logging.
+- **Files Changed**:
+  - `.agents/skills/engineering-changelog/SKILL.md` (created): Defined mandatory 5-step engineering workflow (Plan, Implement, Verify, Document, Commit & Push).
+  - `README.md` (updated): Added **Project Structure**, **Engineering Standards**, and **Changelog / Development Log** sections.
+- **Verification**: Verified skill file placement under `.agents/skills/engineering-changelog/SKILL.md` and reviewed `README.md` formatting.
+
+### 2026-12-14 — Initial Implementation & Architecture Docs
+- **Summary**: Built the core browser-based PDF Editor with viewing, navigation, zoom, text/highlight/signature annotations, undo, and `pdf-lib` export.
+- **Files Changed**:
+  - `index.html`, `styles.css`, `app.js`, `README.md`, `.gitignore` (created/updated across initial feature commits).
+- **Verification**: Tested local rendering and annotation export in browser.
