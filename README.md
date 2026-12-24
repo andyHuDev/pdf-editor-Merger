@@ -52,6 +52,13 @@ This project includes a project-level Antigravity skill at `.agents/skills/engin
 
 ## Changelog / Development Log
 
+### 2026-12-24 — Inline Text Input & Automatic Nearby Font Size Matching
+- **Summary**: Replaced the blocking `window.prompt()` text dialog with an inline text input placed directly at the clicked cursor position, and added automatic font-size detection from nearby PDF text via `PDF.js` `getTextContent()`.
+- **Files Changed**:
+  - `styles.css` (updated): Added `.inline-text-input` styling for positioning the inline input inside `#canvasWrapper`.
+  - `app.js` (updated): Cached per-page PDF text items in `renderPage()`, added `estimateNearbyFontSize()` to match the nearest PDF text's point size, added `openInlineTextInput()` at `(normX * rect.width, normY * rect.height)`, updated `renderOverlay()` scaling, and used `item.fontSize` during `pdf-lib` export.
+- **Verification**: Verified code syntax and local preview server serving updated assets.
+
 ### 2026-12-24 — Fix PDF File Picker Selection
 - **Summary**: Fixed an issue where `.pdf` files appeared grayed out / unselectable in the system file picker dialog.
 - **Files Changed**:

@@ -15,6 +15,8 @@ const state = {
   draftHighlight: null,
   draggingItem: null,
   dragOffset: { x: 0, y: 0 },
+  pageTextItems: {},
+  pageBaseSizes: {},
 };
 
 const fileInput = document.getElementById("fileInput");
@@ -136,19 +138,7 @@ overlayCanvas.addEventListener("mousedown", (e) => {
   }
 
   if (state.tool === "text") {
-    const text = window.prompt("Enter annotation text:");
-    if (text && text.trim()) {
-      getPageAnnotations().push({
-        type: "text",
-        x: normX,
-        y: normY,
-        text: text.trim(),
-        fontSize: 16,
-        color: "#1d4ed8",
-      });
-      updateControls();
-      renderOverlay();
-    }
+    openInlineTextInput(normX, normY, rect);
     return;
   }
 
@@ -316,7 +306,7 @@ exportBtn.addEventListener("click", async () => {
           opacity: 0.4,
         });
       } else if (item.type === "text") {
-        const fontSize = 14;
+        const fontSize = item.fontSize || 14;
         const pdfX = item.x * width;
         const pdfY = height - item.y * height - fontSize;
         page.drawText(item.text, {
@@ -377,7 +367,98 @@ async function renderPage(pageNumber) {
     viewport,
   }).promise;
 
+  if (!state.pageTextItems[pageNumber]) {
+    const baseViewport = page.getViewport({ scale: 1 });
+    state.pageBaseSizes[pageNumber] = {
+      width: baseViewport.width,
+      height: baseViewport.height,
+    };
+    const textContent = await page.getTextContent();
+    state.pageTextItems[pageNumber] = textContent.items
+      .filter((item) => item.str && item.str.trim())
+      .map((item) => {
+        const tx = item.transform;
+        const fontSize = Math.hypot(tx[0], tx[1]) || Math.hypot(tx[2], tx[3]) || 12;
+        return {
+          x: tx[4],
+          y: tx[5],
+          fontSize: Math.max(8, Math.min(48, Math.round(fontSize))),
+        };
+      });
+  }
+
   renderOverlay();
+}
+
+function estimateNearbyFontSize(normX, normY) {
+  const items = state.pageTextItems[state.currentPage];
+  const base = state.pageBaseSizes[state.currentPage];
+  if (!items || items.length === 0 || !base) return 14;
+
+  const pdfX = normX * base.width;
+  const pdfY = (1 - normY) * base.height;
+
+  let bestItem = null;
+  let bestDist = Infinity;
+  for (const item of items) {
+    const dx = item.x - pdfX;
+    const dy = item.y - pdfY;
+    const dist = Math.hypot(dx, dy);
+    if (dist < bestDist) {
+      bestDist = dist;
+      bestItem = item;
+    }
+  }
+
+  return bestItem && bestDist < 220 ? bestItem.fontSize : 14;
+}
+
+function openInlineTextInput(normX, normY, rect) {
+  const existing = canvasWrapper.querySelector(".inline-text-input");
+  if (existing) existing.remove();
+
+  const fontSize = estimateNearbyFontSize(normX, normY);
+  const input = document.createElement("input");
+  input.type = "text";
+  input.className = "inline-text-input";
+  input.placeholder = "Type here...";
+  input.style.left = `${normX * rect.width}px`;
+  input.style.top = `${normY * rect.height}px`;
+  input.style.fontSize = `${Math.round(fontSize * state.scale)}px`;
+
+  let committed = false;
+  const commit = () => {
+    if (committed) return;
+    committed = true;
+    const val = input.value.trim();
+    input.remove();
+    if (val) {
+      getPageAnnotations().push({
+        type: "text",
+        x: normX,
+        y: normY,
+        text: val,
+        fontSize,
+        color: "#1d4ed8",
+      });
+      updateControls();
+      renderOverlay();
+    }
+  };
+
+  input.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter") {
+      ev.preventDefault();
+      commit();
+    } else if (ev.key === "Escape") {
+      committed = true;
+      input.remove();
+    }
+  });
+  input.addEventListener("blur", commit);
+
+  canvasWrapper.appendChild(input);
+  requestAnimationFrame(() => input.focus());
 }
 
 function renderOverlay() {
@@ -392,7 +473,7 @@ function renderOverlay() {
       overlayCtx.fillRect(item.x * width, item.y * height, item.w * width, item.h * height);
     } else if (item.type === "text") {
       overlayCtx.fillStyle = item.color;
-      overlayCtx.font = `${Math.round(item.fontSize * (state.scale / 1.25))}px system-ui, sans-serif`;
+      overlayCtx.font = `${Math.round(item.fontSize * state.scale)}px system-ui, sans-serif`;
       overlayCtx.textBaseline = "top";
       overlayCtx.fillText(item.text, item.x * width, item.y * height);
     } else if (item.type === "signature" && item.img) {
