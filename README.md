@@ -52,6 +52,12 @@ This project includes a project-level Antigravity skill at `.agents/skills/engin
 
 ## Changelog / Development Log
 
+### 2026-12-24 — Fix PDF File Picker Selection
+- **Summary**: Fixed an issue where `.pdf` files appeared grayed out / unselectable in the system file picker dialog.
+- **Files Changed**:
+  - `index.html` (updated): Changed `#fileInput` `accept` attribute from `application/pdf` to `.pdf,application/pdf` so both file extensions and MIME types are recognized.
+- **Verification**: Verified updated `accept` attribute in `index.html` and confirmed local preview server serves the updated page.
+
 ### 2026-12-24 — Engineering Skill & Documentation Upgrade
 - **Summary**: Added a project-level Antigravity skill (`engineering-changelog`) to enforce structured engineering workflows and detailed change tracking, and upgraded `README.md` with full project structure and development logging.
 - **Files Changed**:
