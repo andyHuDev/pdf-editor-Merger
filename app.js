@@ -870,6 +870,7 @@ async function savePdfWithPrompt(bytes, defaultName) {
     const writable = await handle.createWritable();
     await writable.write(bytes);
     await writable.close();
+    maybeShowStarToast();
     return;
   }
 
@@ -888,4 +889,26 @@ async function savePdfWithPrompt(bytes, defaultName) {
   a.click();
   document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+  maybeShowStarToast();
+}
+
+function maybeShowStarToast() {
+  try {
+    if (localStorage.getItem("pdf_editor_star_prompted")) return;
+    localStorage.setItem("pdf_editor_star_prompted", "1");
+  } catch {
+    return;
+  }
+
+  const toast = document.createElement("div");
+  toast.className = "star-toast";
+  toast.innerHTML =
+    '<span>Saved! Found this useful?</span>' +
+    '<a href="https://github.com/andyHuDev/pdf-editor" target="_blank" rel="noopener noreferrer">⭐ Star on GitHub</a>' +
+    '<button type="button" aria-label="Close">&times;</button>';
+
+  const close = () => toast.remove();
+  toast.querySelector("button").addEventListener("click", close);
+  document.body.appendChild(toast);
+  setTimeout(close, 6500);
 }
