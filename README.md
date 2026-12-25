@@ -52,6 +52,13 @@ This project includes a project-level Antigravity skill at `.agents/skills/engin
 
 ## Changelog / Development Log
 
+### 2026-12-24 — Black Text Color & Reliable PDF Export Download
+- **Summary**: Changed text annotation color to black (`#000000`) and fixed `Export PDF` download reliability with proper DOM anchor attachment, delayed URL revocation, and error handling.
+- **Files Changed**:
+  - `styles.css` (updated): Changed `.inline-text-input` text color to `#000000`.
+  - `app.js` (updated): Changed text annotation color and `pdf-lib` `drawText` color to black, appended the temporary download `<a>` element to `document.body` with delayed `URL.revokeObjectURL`, and wrapped export in `try/catch`.
+- **Verification**: Verified code syntax and pushed to GitHub.
+
 ### 2026-12-24 — Auto-Show Selection Toolbar & Click-to-Place Signature
 - **Summary**: Fixed the floating selection toolbar not appearing immediately after inserting text, and updated signature insertion to place the signature at the user's clicked cursor position.
 - **Files Changed**:

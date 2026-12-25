@@ -455,64 +455,71 @@ saveSigBtn.addEventListener("click", () => {
 exportBtn.addEventListener("click", async () => {
   if (!state.pdfBytes) return;
 
-  const pdfDoc = await PDFLib.PDFDocument.load(state.pdfBytes);
-  const pages = pdfDoc.getPages();
-  const font = await pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
+  try {
+    const pdfDoc = await PDFLib.PDFDocument.load(state.pdfBytes);
+    const pages = pdfDoc.getPages();
+    const font = await pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
 
-  for (let i = 0; i < pages.length; i++) {
-    const page = pages[i];
-    const pageAnnotations = state.annotations[i + 1] || [];
-    const { width, height } = page.getSize();
+    for (let i = 0; i < pages.length; i++) {
+      const page = pages[i];
+      const pageAnnotations = state.annotations[i + 1] || [];
+      const { width, height } = page.getSize();
 
-    for (const item of pageAnnotations) {
-      if (item.type === "highlight") {
-        const rectW = item.w * width;
-        const rectH = item.h * height;
-        const pdfX = item.x * width;
-        const pdfY = height - item.y * height - rectH;
-        page.drawRectangle({
-          x: pdfX,
-          y: pdfY,
-          width: rectW,
-          height: rectH,
-          color: PDFLib.rgb(0.98, 0.8, 0.08),
-          opacity: 0.4,
-        });
-      } else if (item.type === "text") {
-        const fontSize = item.fontSize || 14;
-        const pdfX = item.x * width;
-        const pdfY = height - item.y * height - fontSize;
-        page.drawText(item.text, {
-          x: pdfX,
-          y: pdfY,
-          size: fontSize,
-          font,
-          color: PDFLib.rgb(0.11, 0.31, 0.85),
-        });
-      } else if (item.type === "signature" && item.dataUrl) {
-        const pngImage = await pdfDoc.embedPng(item.dataUrl);
-        const sigW = item.w * width;
-        const sigH = item.h * height;
-        const pdfX = item.x * width;
-        const pdfY = height - item.y * height - sigH;
-        page.drawImage(pngImage, {
-          x: pdfX,
-          y: pdfY,
-          width: sigW,
-          height: sigH,
-        });
+      for (const item of pageAnnotations) {
+        if (item.type === "highlight") {
+          const rectW = item.w * width;
+          const rectH = item.h * height;
+          const pdfX = item.x * width;
+          const pdfY = height - item.y * height - rectH;
+          page.drawRectangle({
+            x: pdfX,
+            y: pdfY,
+            width: rectW,
+            height: rectH,
+            color: PDFLib.rgb(0.98, 0.8, 0.08),
+            opacity: 0.4,
+          });
+        } else if (item.type === "text") {
+          const fontSize = item.fontSize || 14;
+          const pdfX = item.x * width;
+          const pdfY = height - item.y * height - fontSize;
+          page.drawText(item.text, {
+            x: pdfX,
+            y: pdfY,
+            size: fontSize,
+            font,
+            color: PDFLib.rgb(0, 0, 0),
+          });
+        } else if (item.type === "signature" && item.dataUrl) {
+          const pngImage = await pdfDoc.embedPng(item.dataUrl);
+          const sigW = item.w * width;
+          const sigH = item.h * height;
+          const pdfX = item.x * width;
+          const pdfY = height - item.y * height - sigH;
+          page.drawImage(pngImage, {
+            x: pdfX,
+            y: pdfY,
+            width: sigW,
+            height: sigH,
+          });
+        }
       }
     }
-  }
 
-  const exportedBytes = await pdfDoc.save();
-  const blob = new Blob([exportedBytes], { type: "application/pdf" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = state.originalFileName.replace(/\.pdf$/i, "") + "-edited.pdf";
-  a.click();
-  URL.revokeObjectURL(url);
+    const exportedBytes = await pdfDoc.save();
+    const blob = new Blob([exportedBytes], { type: "application/pdf" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = state.originalFileName.replace(/\.pdf$/i, "") + "-edited.pdf";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch (err) {
+    console.error("Export PDF failed:", err);
+    alert("Export PDF failed: " + (err && err.message ? err.message : err));
+  }
 });
 
 async function renderPage(pageNumber) {
@@ -627,7 +634,7 @@ function openInlineTextInput(normX, normY, rect, existingItem = null) {
         y: normY,
         text: val,
         fontSize,
-        color: "#1d4ed8",
+        color: "#000000",
       };
       getPageAnnotations().push(newItem);
       state.selectedItem = newItem;
