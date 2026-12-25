@@ -22,6 +22,7 @@ const state = {
 };
 
 const fileInput = document.getElementById("fileInput");
+const mergeFileInput = document.getElementById("mergeFileInput");
 const fileNameEl = document.getElementById("fileName");
 const emptyState = document.getElementById("emptyState");
 const canvasWrapper = document.getElementById("canvasWrapper");
@@ -734,3 +735,46 @@ function renderTextToPng(text, fontSizePt, color) {
     heightPt: hPx / scale,
   };
 }
+
+mergeFileInput.addEventListener("change", async (e) => {
+  const files = Array.from(e.target.files || []);
+  mergeFileInput.value = "";
+  if (files.length === 0) return;
+
+  if (files.length === 1 && !state.pdfBytes) {
+    alert("Please select at least 2 PDF files to merge (or open a PDF first to append to it).");
+    return;
+  }
+
+  try {
+    const mergedPdf = await PDFLib.PDFDocument.create();
+    const sources = [];
+
+    if (files.length === 1 && state.pdfBytes) {
+      sources.push(state.pdfBytes);
+    }
+    for (const file of files) {
+      sources.push(new Uint8Array(await file.arrayBuffer()));
+    }
+
+    for (const bytes of sources) {
+      const srcDoc = await PDFLib.PDFDocument.load(bytes);
+      const copiedPages = await mergedPdf.copyPages(srcDoc, srcDoc.getPageIndices());
+      copiedPages.forEach((page) => mergedPdf.addPage(page));
+    }
+
+    const mergedBytes = await mergedPdf.save();
+    const blob = new Blob([mergedBytes], { type: "application/pdf" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "merged.pdf";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch (err) {
+    console.error("Merge PDF failed:", err);
+    alert("Merge PDF failed: " + (err && err.message ? err.message : err));
+  }
+});

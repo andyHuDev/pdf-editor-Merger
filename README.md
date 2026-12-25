@@ -11,6 +11,7 @@ A lightweight, zero-build browser-based PDF editor built with pure HTML, CSS, an
   - **Signature**: Draw a signature in the modal pad and insert it onto the page.
 - **Select & Drag**: Reposition text and signature overlays directly on the page.
 - **Undo & Export**: Undo recent annotations per page and export a new `-edited.pdf` file with all edits embedded.
+- **Merge PDF**: Select multiple PDF files (or append to the currently opened PDF) and download a combined `merged.pdf`.
 
 ## Project Structure
 ```text
@@ -51,6 +52,14 @@ python -m http.server 8080
 This project includes a project-level Antigravity skill at `.agents/skills/engineering-changelog/SKILL.md`. Every feature, bug fix, or refactor must follow its workflow: plan, implement, verify, document in `README.md`, and commit with conventional commit messages.
 
 ## Changelog / Development Log
+
+### 2026-12-24 — Add Merge PDF Feature
+- **Summary**: Added a `Merge PDF` button to combine multiple selected PDF files (or append a selected PDF to the currently open document) and download `merged.pdf`.
+- **Files Changed**:
+  - `index.html` (updated): Added `Merge PDF` label button and `#mergeFileInput` (`multiple`) file input in the toolbar.
+  - `app.js` (updated): Added `mergeFileInput` change handler using `PDFLib.PDFDocument.create()` and `copyPages()` to merge PDFs and trigger download.
+  - `README.md` (updated): Added **Merge PDF** to Features and Changelog.
+- **Verification**: Verified code syntax and pushed to GitHub.
 
 ### 2026-12-24 — Support Non-ASCII / Chinese Text in PDF Export
 - **Summary**: Fixed `WinAnsi cannot encode` error when exporting PDFs containing Chinese or other non-ASCII characters.
