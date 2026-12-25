@@ -22,7 +22,13 @@ const state = {
 };
 
 const fileInput = document.getElementById("fileInput");
+const mergeBtn = document.getElementById("mergeBtn");
 const mergeFileInput = document.getElementById("mergeFileInput");
+const mergeModal = document.getElementById("mergeModal");
+const mergeFileList = document.getElementById("mergeFileList");
+const clearMergeBtn = document.getElementById("clearMergeBtn");
+const cancelMergeBtn = document.getElementById("cancelMergeBtn");
+const confirmMergeBtn = document.getElementById("confirmMergeBtn");
 const fileNameEl = document.getElementById("fileName");
 const emptyState = document.getElementById("emptyState");
 const canvasWrapper = document.getElementById("canvasWrapper");
@@ -736,28 +742,55 @@ function renderTextToPng(text, fontSizePt, color) {
   };
 }
 
-mergeFileInput.addEventListener("change", async (e) => {
+const mergeQueue = [];
+
+function renderMergeList() {
+  mergeFileList.innerHTML = "";
+  mergeQueue.forEach((file, idx) => {
+    const li = document.createElement("li");
+    const nameSpan = document.createElement("span");
+    nameSpan.textContent = `${idx + 1}. ${file.name}`;
+    const removeBtn = document.createElement("button");
+    removeBtn.textContent = "Remove";
+    removeBtn.onclick = () => {
+      mergeQueue.splice(idx, 1);
+      renderMergeList();
+    };
+    li.append(nameSpan, removeBtn);
+    mergeFileList.appendChild(li);
+  });
+  confirmMergeBtn.disabled = mergeQueue.length < 2;
+}
+
+mergeBtn.addEventListener("click", () => {
+  renderMergeList();
+  mergeModal.classList.remove("hidden");
+});
+
+clearMergeBtn.addEventListener("click", () => {
+  mergeQueue.length = 0;
+  renderMergeList();
+});
+
+cancelMergeBtn.addEventListener("click", () => {
+  mergeModal.classList.add("hidden");
+});
+
+mergeFileInput.addEventListener("change", (e) => {
   const files = Array.from(e.target.files || []);
   mergeFileInput.value = "";
   if (files.length === 0) return;
+  mergeQueue.push(...files);
+  renderMergeList();
+});
 
-  if (files.length === 1 && !state.pdfBytes) {
-    alert("Please select at least 2 PDF files to merge (or open a PDF first to append to it).");
-    return;
-  }
+confirmMergeBtn.addEventListener("click", async () => {
+  if (mergeQueue.length < 2) return;
 
   try {
     const mergedPdf = await PDFLib.PDFDocument.create();
-    const sources = [];
-
-    if (files.length === 1 && state.pdfBytes) {
-      sources.push(state.pdfBytes);
-    }
-    for (const file of files) {
-      sources.push(new Uint8Array(await file.arrayBuffer()));
-    }
-
-    for (const bytes of sources) {
+    for (const file of mergeQueue) {
+      const bytes = new Uint8Array(await file.arrayBuffer());
       const srcDoc = await PDFLib.PDFDocument.load(bytes);
       const copiedPages = await mergedPdf.copyPages(srcDoc, srcDoc.getPageIndices());
       copiedPages.forEach((page) => mergedPdf.addPage(page));
@@ -773,6 +806,10 @@ mergeFileInput.addEventListener("change", async (e) => {
     a.click();
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    mergeQueue.length = 0;
+    renderMergeList();
+    mergeModal.classList.add("hidden");
   } catch (err) {
     console.error("Merge PDF failed:", err);
     alert("Merge PDF failed: " + (err && err.message ? err.message : err));

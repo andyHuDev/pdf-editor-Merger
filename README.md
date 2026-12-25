@@ -53,6 +53,14 @@ This project includes a project-level Antigravity skill at `.agents/skills/engin
 
 ## Changelog / Development Log
 
+### 2026-12-24 — Ordered Sequential File Selection for Merge PDF
+- **Summary**: Updated `Merge PDF` to open an ordered queue modal where users add PDFs one by one in the exact desired merge order.
+- **Files Changed**:
+  - `index.html` (updated): Replaced direct multi-file input with `#mergeBtn` and `#mergeModal` (`+ Add PDF`, `Clear`, `Cancel`, `Merge & Download`).
+  - `styles.css` (updated): Added `.merge-hint` and `.merge-file-list` styles.
+  - `app.js` (updated): Added `mergeQueue` state and `renderMergeList()` to preserve exact selection order before merging.
+- **Verification**: Verified code syntax and pushed to GitHub.
+
 ### 2026-12-24 — Add Merge PDF Feature
 - **Summary**: Added a `Merge PDF` button to combine multiple selected PDF files (or append a selected PDF to the currently open document) and download `merged.pdf`.
 - **Files Changed**:

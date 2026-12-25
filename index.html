@@ -14,8 +14,8 @@
       <h1>PDF Editor</h1>
       <label class="btn btn-primary" for="fileInput">Open PDF</label>
       <input type="file" id="fileInput" accept=".pdf,application/pdf" hidden />
-      <label class="btn" for="mergeFileInput">Merge PDF</label>
-      <input type="file" id="mergeFileInput" accept=".pdf,application/pdf" multiple hidden />
+      <button id="mergeBtn" class="btn">Merge PDF</button>
+      <input type="file" id="mergeFileInput" accept=".pdf,application/pdf" hidden />
       <span id="fileName" class="file-name">No file loaded</span>
     </div>
 
@@ -60,6 +60,22 @@
         <div class="modal-actions-right">
           <button id="cancelSigBtn" class="btn">Cancel</button>
           <button id="saveSigBtn" class="btn btn-primary">Insert</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="mergeModal" class="modal hidden">
+    <div class="modal-card">
+      <h2>Merge PDFs (In Order)</h2>
+      <p class="merge-hint">Add PDF files one by one in the exact order you want them merged:</p>
+      <ol id="mergeFileList" class="merge-file-list"></ol>
+      <div class="modal-actions">
+        <label class="btn" for="mergeFileInput">+ Add PDF</label>
+        <div class="modal-actions-right">
+          <button id="clearMergeBtn" class="btn">Clear</button>
+          <button id="cancelMergeBtn" class="btn">Cancel</button>
+          <button id="confirmMergeBtn" class="btn btn-primary" disabled>Merge & Download</button>
         </div>
       </div>
     </div>
