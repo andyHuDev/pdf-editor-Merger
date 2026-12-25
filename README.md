@@ -1,4 +1,4 @@
-# Pure PDF Editor
+# PDF Master — Pure PDF Editor & Merger
 
 **No Ads. No Sign-up. 100% Free & Private.**  
 A pure, lightweight browser-based PDF editor. Everything runs locally in your browser—your files never leave your device.
@@ -53,6 +53,13 @@ python -m http.server 8080
 This project includes a project-level Antigravity skill at `.agents/skills/engineering-changelog/SKILL.md`. Every feature, bug fix, or refactor must follow its workflow: plan, implement, verify, document in `README.md`, and commit with conventional commit messages.
 
 ## Changelog / Development Log
+
+### 2026-12-25 — Update Title to Include PDF Merger
+- **Summary**: Updated the application title to **PDF Master — Pure PDF Editor & Merger** to highlight both editing and merging capabilities.
+- **Files Changed**:
+  - `index.html` (updated): Updated `<title>` to `PDF Master — Pure PDF Editor & Merger`.
+  - `README.md` (updated): Updated main heading and added changelog entry.
+- **Verification**: Verified HTML title and README heading, then pushed to GitHub.
 
 ### 2026-12-25 — Rebrand to PDF Master & User-Friendly README
 - **Summary**: Rebranded the web app to **PDF Master — Pure PDF editor** and rewrote the top of `README.md` to highlight user-facing benefits (no ads, no sign-up, drag-and-drop, text/signature/image insertion, resizing, and merging).
