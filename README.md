@@ -53,6 +53,14 @@ This project includes a project-level Antigravity skill at `.agents/skills/engin
 
 ## Changelog / Development Log
 
+### 2026-12-24 — Drag & Drop Support for Open PDF and Merge PDF
+- **Summary**: Added drag-and-drop file support for both opening a PDF in the main workspace and adding PDFs to the Merge PDF queue.
+- **Files Changed**:
+  - `index.html` (updated): Updated empty-state hint and added `#mergeDropZone` inside `#mergeModal`.
+  - `styles.css` (updated): Added `.workspace.drag-over` and `.merge-drop-zone` visual feedback styles.
+  - `app.js` (updated): Extracted `openPdfFile()` for shared file-input/drop handling, added workspace drag/drop listeners, and added `#mergeDropZone` drag/drop listeners.
+- **Verification**: Verified code syntax and pushed to GitHub.
+
 ### 2026-12-24 — Save As Dialog for Export & Merge PDF
 - **Summary**: Added a "Save As" experience for both `Export PDF` and `Merge PDF` so users can choose a custom filename and save location.
 - **Files Changed**:

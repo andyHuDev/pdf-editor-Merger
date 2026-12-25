@@ -257,3 +257,27 @@ body {
   font-size: 12px;
   cursor: pointer;
 }
+
+.workspace.drag-over {
+  outline: 2px dashed #2563eb;
+  outline-offset: -8px;
+  background: #eff6ff;
+}
+
+.merge-drop-zone {
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 6px;
+  padding: 12px;
+  margin-bottom: 12px;
+  text-align: center;
+  font-size: 13px;
+  color: #6b7280;
+  background: #f8fafc;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.merge-drop-zone.drag-over {
+  border-color: #2563eb;
+  background: #eff6ff;
+  color: #1d4ed8;
+}

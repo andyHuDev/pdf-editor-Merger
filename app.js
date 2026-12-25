@@ -25,6 +25,7 @@ const fileInput = document.getElementById("fileInput");
 const mergeBtn = document.getElementById("mergeBtn");
 const mergeFileInput = document.getElementById("mergeFileInput");
 const mergeModal = document.getElementById("mergeModal");
+const mergeDropZone = document.getElementById("mergeDropZone");
 const mergeFileList = document.getElementById("mergeFileList");
 const clearMergeBtn = document.getElementById("clearMergeBtn");
 const cancelMergeBtn = document.getElementById("cancelMergeBtn");
@@ -59,9 +60,12 @@ const cancelSigBtn = document.getElementById("cancelSigBtn");
 const saveSigBtn = document.getElementById("saveSigBtn");
 let isSigning = false;
 
-fileInput.addEventListener("change", async (e) => {
-  const file = e.target.files[0];
+async function openPdfFile(file) {
   if (!file) return;
+  if (!file.name.toLowerCase().endsWith(".pdf") && file.type !== "application/pdf") {
+    alert("Please drop a valid PDF file.");
+    return;
+  }
 
   fileNameEl.textContent = file.name;
   state.originalFileName = file.name;
@@ -70,12 +74,42 @@ fileInput.addEventListener("change", async (e) => {
   state.pdfDoc = await pdfjsLib.getDocument({ data: state.pdfBytes.slice() }).promise;
   state.currentPage = 1;
   state.annotations = {};
+  state.pageTextItems = {};
+  state.pageBaseSizes = {};
+  state.selectedItem = null;
 
   emptyState.classList.add("hidden");
   canvasWrapper.classList.remove("hidden");
 
   updateControls();
+  updateSelectionToolbar();
   await renderPage(state.currentPage);
+}
+
+fileInput.addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  await openPdfFile(file);
+});
+
+const workspaceEl = document.querySelector(".workspace");
+workspaceEl.addEventListener("dragover", (e) => {
+  e.preventDefault();
+  workspaceEl.classList.add("drag-over");
+});
+workspaceEl.addEventListener("dragleave", (e) => {
+  if (!workspaceEl.contains(e.relatedTarget)) {
+    workspaceEl.classList.remove("drag-over");
+  }
+});
+workspaceEl.addEventListener("drop", async (e) => {
+  e.preventDefault();
+  workspaceEl.classList.remove("drag-over");
+  const files = Array.from(e.dataTransfer.files || []);
+  const pdfFile = files.find((f) => f.name.toLowerCase().endsWith(".pdf") || f.type === "application/pdf");
+  if (pdfFile) {
+    await openPdfFile(pdfFile);
+  }
 });
 
 prevPageBtn.addEventListener("click", async () => {
@@ -776,6 +810,25 @@ mergeFileInput.addEventListener("change", (e) => {
   if (files.length === 0) return;
   mergeQueue.push(...files);
   renderMergeList();
+});
+
+mergeDropZone.addEventListener("dragover", (e) => {
+  e.preventDefault();
+  mergeDropZone.classList.add("drag-over");
+});
+mergeDropZone.addEventListener("dragleave", () => {
+  mergeDropZone.classList.remove("drag-over");
+});
+mergeDropZone.addEventListener("drop", (e) => {
+  e.preventDefault();
+  mergeDropZone.classList.remove("drag-over");
+  const files = Array.from(e.dataTransfer.files || []).filter(
+    (f) => f.name.toLowerCase().endsWith(".pdf") || f.type === "application/pdf"
+  );
+  if (files.length > 0) {
+    mergeQueue.push(...files);
+    renderMergeList();
+  }
 });
 
 confirmMergeBtn.addEventListener("click", async () => {
