@@ -1,4 +1,4 @@
-# PDF Master — Pure PDF Editor
+# Pure PDF Editor
 
 **No Ads. No Sign-up. 100% Free & Private.**  
 A pure, lightweight browser-based PDF editor. Everything runs locally in your browser—your files never leave your device.
