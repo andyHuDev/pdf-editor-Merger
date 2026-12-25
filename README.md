@@ -54,6 +54,12 @@ This project includes a project-level Antigravity skill at `.agents/skills/engin
 
 ## Changelog / Development Log
 
+### 2026-12-25 — Improve Image Upload Reliability (JPG/PNG/WebP)
+- **Summary**: Switched `imageInput` loading from `FileReader` to `URL.createObjectURL()` with `try/catch` and `onerror` handling for more reliable JPG/image insertion.
+- **Files Changed**:
+  - `app.js` (updated): Updated `imageInput` change handler to use `URL.createObjectURL()` and added error alerts on failure.
+- **Verification**: Verified code syntax and pushed to GitHub.
+
 ### 2026-12-25 — Update Title to Include PDF Merger
 - **Summary**: Updated the application title to **PDF Master — Pure PDF Editor & Merger** to highlight both editing and merging capabilities.
 - **Files Changed**:

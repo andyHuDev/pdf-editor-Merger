@@ -513,12 +513,16 @@ saveSigBtn.addEventListener("click", () => {
 imageInput.addEventListener("change", (e) => {
   const file = e.target.files && e.target.files[0];
   imageInput.value = "";
-  if (!file || !state.pdfDoc) return;
+  if (!file) return;
+  if (!state.pdfDoc) {
+    alert("Please open a PDF file first.");
+    return;
+  }
 
-  const reader = new FileReader();
-  reader.onload = () => {
-    const img = new Image();
-    img.onload = () => {
+  const objectUrl = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    try {
       const canvas = document.createElement("canvas");
       canvas.width = img.naturalWidth || img.width;
       canvas.height = img.naturalHeight || img.height;
@@ -545,10 +549,18 @@ imageInput.addEventListener("change", (e) => {
       updateControls();
       renderOverlay();
       updateSelectionToolbar();
-    };
-    img.src = reader.result;
+    } catch (err) {
+      console.error("Insert image failed:", err);
+      alert("Insert image failed: " + (err && err.message ? err.message : err));
+    } finally {
+      URL.revokeObjectURL(objectUrl);
+    }
   };
-  reader.readAsDataURL(file);
+  img.onerror = () => {
+    URL.revokeObjectURL(objectUrl);
+    alert("Could not load the selected image.");
+  };
+  img.src = objectUrl;
 });
 
 exportBtn.addEventListener("click", async () => {
