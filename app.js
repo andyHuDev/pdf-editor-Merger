@@ -483,13 +483,24 @@ exportBtn.addEventListener("click", async () => {
           const fontSize = item.fontSize || 14;
           const pdfX = item.x * width;
           const pdfY = height - item.y * height - fontSize;
-          page.drawText(item.text, {
-            x: pdfX,
-            y: pdfY,
-            size: fontSize,
-            font,
-            color: PDFLib.rgb(0, 0, 0),
-          });
+          if (/^[\x00-\x7F]*$/.test(item.text)) {
+            page.drawText(item.text, {
+              x: pdfX,
+              y: pdfY,
+              size: fontSize,
+              font,
+              color: PDFLib.rgb(0, 0, 0),
+            });
+          } else {
+            const textPng = renderTextToPng(item.text, fontSize, item.color || "#000000");
+            const pngImage = await pdfDoc.embedPng(textPng.dataUrl);
+            page.drawImage(pngImage, {
+              x: pdfX,
+              y: height - item.y * height - textPng.heightPt,
+              width: textPng.widthPt,
+              height: textPng.heightPt,
+            });
+          }
         } else if (item.type === "signature" && item.dataUrl) {
           const pngImage = await pdfDoc.embedPng(item.dataUrl);
           const sigW = item.w * width;
@@ -701,4 +712,25 @@ function renderOverlay() {
       state.draftHighlight.h * height
     );
   }
+}
+
+function renderTextToPng(text, fontSizePt, color) {
+  const scale = 3;
+  const canvas = document.createElement("canvas");
+  const c = canvas.getContext("2d");
+  c.font = `${fontSizePt * scale}px system-ui, -apple-system, "Microsoft YaHei", sans-serif`;
+  const metrics = c.measureText(text);
+  const wPx = Math.ceil(metrics.width) + 4 * scale;
+  const hPx = Math.ceil(fontSizePt * 1.25 * scale);
+  canvas.width = wPx;
+  canvas.height = hPx;
+  c.font = `${fontSizePt * scale}px system-ui, -apple-system, "Microsoft YaHei", sans-serif`;
+  c.fillStyle = color;
+  c.textBaseline = "top";
+  c.fillText(text, 0, 0);
+  return {
+    dataUrl: canvas.toDataURL("image/png"),
+    widthPt: wPx / scale,
+    heightPt: hPx / scale,
+  };
 }

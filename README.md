@@ -52,6 +52,12 @@ This project includes a project-level Antigravity skill at `.agents/skills/engin
 
 ## Changelog / Development Log
 
+### 2026-12-24 — Support Non-ASCII / Chinese Text in PDF Export
+- **Summary**: Fixed `WinAnsi cannot encode` error when exporting PDFs containing Chinese or other non-ASCII characters.
+- **Files Changed**:
+  - `app.js` (updated): Added `renderTextToPng()` helper to render non-ASCII text onto a high-DPI (3x) transparent canvas and embed it via `pdfDoc.embedPng()`, while keeping ASCII text as vector `page.drawText()`.
+- **Verification**: Verified code syntax and pushed to GitHub.
+
 ### 2026-12-24 — Black Text Color & Reliable PDF Export Download
 - **Summary**: Changed text annotation color to black (`#000000`) and fixed `Export PDF` download reliability with proper DOM anchor attachment, delayed URL revocation, and error handling.
 - **Files Changed**:
