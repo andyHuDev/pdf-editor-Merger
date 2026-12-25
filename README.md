@@ -1,17 +1,18 @@
-# PDF Editor (Vanilla JS)
+# PDF Master — Pure PDF Editor
 
-A lightweight, zero-build browser-based PDF editor built with pure HTML, CSS, and JavaScript, using **PDF.js** for rendering and **pdf-lib** for exporting annotated PDFs. All processing happens locally in the browser—no files are ever uploaded to a server.
+**No Ads. No Sign-up. 100% Free & Private.**  
+A pure, lightweight browser-based PDF editor. Everything runs locally in your browser—your files never leave your device.
 
 ## Features
-- **Local PDF Viewing**: Open any local PDF file with high-DPI (`devicePixelRatio`) canvas rendering.
-- **Navigation & Zoom**: Page-by-page navigation (`Prev` / `Next`) and zoom controls (`50%` – `250%`).
-- **Annotations**:
-  - **Text**: Click anywhere on a page to place text annotations.
-  - **Highlight**: Click and drag to highlight regions.
-  - **Signature**: Draw a signature in the modal pad and insert it onto the page.
-- **Select & Drag**: Reposition text and signature overlays directly on the page.
-- **Undo & Export**: Undo recent annotations per page and export a new `-edited.pdf` file with all edits embedded.
-- **Merge PDF**: Select multiple PDF files (or append to the currently opened PDF) and download a combined `merged.pdf`.
+- **Open & Drag-and-Drop**: Open any PDF via file picker or simply drag and drop it into the workspace.
+- **Insert Text, Signatures & Images**:
+  - **Text**: Click anywhere to type inline, with automatic font-size matching to nearby PDF text (supports English, Chinese, and more).
+  - **Signature**: Draw your signature and insert it directly onto the page.
+  - **Image**: Insert PNG, JPEG, or WebP images with aspect ratio preserved.
+- **Move, Resize & Edit**: Drag to reposition any text, signature, or image; resize with `+` / `-`; double-click text to edit; or delete anytime.
+- **Highlight & Undo**: Drag to highlight regions and undo recent edits per page.
+- **Merge PDFs in Order**: Add or drag & drop multiple PDFs in the exact order you want and merge them into one file.
+- **Save As Export**: Export with a native Save As dialog to choose your own filename and folder.
 
 ## Project Structure
 ```text
@@ -52,6 +53,13 @@ python -m http.server 8080
 This project includes a project-level Antigravity skill at `.agents/skills/engineering-changelog/SKILL.md`. Every feature, bug fix, or refactor must follow its workflow: plan, implement, verify, document in `README.md`, and commit with conventional commit messages.
 
 ## Changelog / Development Log
+
+### 2026-12-25 — Rebrand to PDF Master & User-Friendly README
+- **Summary**: Rebranded the web app to **PDF Master — Pure PDF editor** and rewrote the top of `README.md` to highlight user-facing benefits (no ads, no sign-up, drag-and-drop, text/signature/image insertion, resizing, and merging).
+- **Files Changed**:
+  - `index.html` (updated): Updated `<title>` to `PDF Master — Pure PDF editor` and header `<h1>` to `PDF Master`.
+  - `README.md` (updated): Rewrote title, intro, and Features list for end users while preserving technical architecture and changelog sections.
+- **Verification**: Verified HTML title/header and README formatting, then pushed to GitHub.
 
 ### 2026-12-25 — Direct Signature Insertion & Insert Image Feature
 - **Summary**: Updated signature insertion to place the signature directly onto the page upon clicking `Insert` (no extra click needed), and added an `Image` button to insert PNG/JPEG/WebP images onto the PDF.
