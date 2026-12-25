@@ -53,6 +53,13 @@ This project includes a project-level Antigravity skill at `.agents/skills/engin
 
 ## Changelog / Development Log
 
+### 2026-12-25 — Direct Signature Insertion & Insert Image Feature
+- **Summary**: Updated signature insertion to place the signature directly onto the page upon clicking `Insert` (no extra click needed), and added an `Image` button to insert PNG/JPEG/WebP images onto the PDF.
+- **Files Changed**:
+  - `index.html` (updated): Added `#imageBtn` and `#imageInput` in the toolbar.
+  - `app.js` (updated): Updated `saveSigBtn` to insert and select the signature immediately; added `imageInput` handler to convert uploaded images to PNG, preserve aspect ratio, and insert them as draggable/resizable overlays.
+- **Verification**: Verified code syntax and pushed to GitHub.
+
 ### 2026-12-25 — Non-Intrusive GitHub Star Link & Post-Save Toast
 - **Summary**: Added a subtle `⭐ GitHub` link in the toolbar and a one-time, auto-dismissing toast notification after a successful PDF export or merge.
 - **Files Changed**:

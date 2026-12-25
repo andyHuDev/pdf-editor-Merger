@@ -48,6 +48,8 @@ const toolSelectBtn = document.getElementById("toolSelectBtn");
 const toolTextBtn = document.getElementById("toolTextBtn");
 const toolHighlightBtn = document.getElementById("toolHighlightBtn");
 const signBtn = document.getElementById("signBtn");
+const imageBtn = document.getElementById("imageBtn");
+const imageInput = document.getElementById("imageInput");
 const undoBtn = document.getElementById("undoBtn");
 const exportBtn = document.getElementById("exportBtn");
 const toolButtons = [toolSelectBtn, toolTextBtn, toolHighlightBtn];
@@ -273,6 +275,8 @@ function updateControls() {
     btn.disabled = !hasDoc;
   });
   signBtn.disabled = !hasDoc;
+  imageInput.disabled = !hasDoc;
+  imageBtn.classList.toggle("disabled", !hasDoc);
   undoBtn.disabled = !hasDoc || getPageAnnotations().length === 0;
   exportBtn.disabled = !hasDoc;
 }
@@ -486,11 +490,65 @@ saveSigBtn.addEventListener("click", () => {
   const dataUrl = signatureCanvas.toDataURL("image/png");
   const img = new Image();
   img.onload = () => {
-    state.pendingSignature = { dataUrl, img };
+    const sigItem = {
+      type: "signature",
+      x: 0.35,
+      y: 0.65,
+      w: 0.25,
+      h: 0.11,
+      dataUrl,
+      img,
+    };
+    getPageAnnotations().push(sigItem);
     signatureModal.classList.add("hidden");
-    overlayCanvas.style.cursor = "crosshair";
+    state.selectedItem = sigItem;
+    toolSelectBtn.click();
+    updateControls();
+    renderOverlay();
+    updateSelectionToolbar();
   };
   img.src = dataUrl;
+});
+
+imageInput.addEventListener("change", (e) => {
+  const file = e.target.files && e.target.files[0];
+  imageInput.value = "";
+  if (!file || !state.pdfDoc) return;
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = img.naturalWidth || img.width;
+      canvas.height = img.naturalHeight || img.height;
+      canvas.getContext("2d").drawImage(img, 0, 0);
+      const pngDataUrl = canvas.toDataURL("image/png");
+
+      const pageW = parseFloat(overlayCanvas.style.width) || 600;
+      const pageH = parseFloat(overlayCanvas.style.height) || 800;
+      const w = 0.25;
+      const h = Math.min(0.6, (w * pageW * (canvas.height / canvas.width)) / pageH);
+
+      const imgItem = {
+        type: "signature",
+        x: 0.35,
+        y: 0.35,
+        w,
+        h,
+        dataUrl: pngDataUrl,
+        img,
+      };
+      getPageAnnotations().push(imgItem);
+      state.selectedItem = imgItem;
+      toolSelectBtn.click();
+      updateControls();
+      renderOverlay();
+      updateSelectionToolbar();
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
 });
 
 exportBtn.addEventListener("click", async () => {
