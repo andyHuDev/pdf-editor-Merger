@@ -53,6 +53,12 @@ This project includes a project-level Antigravity skill at `.agents/skills/engin
 
 ## Changelog / Development Log
 
+### 2026-12-24 — Save As Dialog for Export & Merge PDF
+- **Summary**: Added a "Save As" experience for both `Export PDF` and `Merge PDF` so users can choose a custom filename and save location.
+- **Files Changed**:
+  - `app.js` (updated): Added `savePdfWithPrompt()` using `window.showSaveFilePicker()` with a filename-prompt fallback for unsupported browsers, and wired it into both `exportBtn` and `confirmMergeBtn`.
+- **Verification**: Verified code syntax and pushed to GitHub.
+
 ### 2026-12-24 — Ordered Sequential File Selection for Merge PDF
 - **Summary**: Updated `Merge PDF` to open an ordered queue modal where users add PDFs one by one in the exact desired merge order.
 - **Files Changed**:

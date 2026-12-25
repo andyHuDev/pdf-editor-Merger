@@ -525,16 +525,10 @@ exportBtn.addEventListener("click", async () => {
     }
 
     const exportedBytes = await pdfDoc.save();
-    const blob = new Blob([exportedBytes], { type: "application/pdf" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = state.originalFileName.replace(/\.pdf$/i, "") + "-edited.pdf";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    const defaultName = state.originalFileName.replace(/\.pdf$/i, "") + "-edited.pdf";
+    await savePdfWithPrompt(exportedBytes, defaultName);
   } catch (err) {
+    if (err && err.name === "AbortError") return;
     console.error("Export PDF failed:", err);
     alert("Export PDF failed: " + (err && err.message ? err.message : err));
   }
@@ -797,21 +791,48 @@ confirmMergeBtn.addEventListener("click", async () => {
     }
 
     const mergedBytes = await mergedPdf.save();
-    const blob = new Blob([mergedBytes], { type: "application/pdf" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "merged.pdf";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    await savePdfWithPrompt(mergedBytes, "merged.pdf");
 
     mergeQueue.length = 0;
     renderMergeList();
     mergeModal.classList.add("hidden");
   } catch (err) {
+    if (err && err.name === "AbortError") return;
     console.error("Merge PDF failed:", err);
     alert("Merge PDF failed: " + (err && err.message ? err.message : err));
   }
 });
+
+async function savePdfWithPrompt(bytes, defaultName) {
+  if (typeof window.showSaveFilePicker === "function") {
+    const handle = await window.showSaveFilePicker({
+      suggestedName: defaultName,
+      types: [
+        {
+          description: "PDF Document",
+          accept: { "application/pdf": [".pdf"] },
+        },
+      ],
+    });
+    const writable = await handle.createWritable();
+    await writable.write(bytes);
+    await writable.close();
+    return;
+  }
+
+  const inputName = window.prompt("Save PDF as:", defaultName);
+  if (!inputName || !inputName.trim()) return;
+  const finalName = inputName.trim().toLowerCase().endsWith(".pdf")
+    ? inputName.trim()
+    : inputName.trim() + ".pdf";
+
+  const blob = new Blob([bytes], { type: "application/pdf" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = finalName;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
